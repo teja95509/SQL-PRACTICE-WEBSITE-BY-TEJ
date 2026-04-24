@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Leaderboard – SQLCraft</title>
+<meta name="description" content="Global SQL leaderboard. See who's topping the rankings this week."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+<style>
+.lb-layout{display:grid;grid-template-columns:1fr 320px;gap:2rem;max-width:1100px;margin:0 auto;padding:2rem;}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:1rem;margin:2rem 0;}
+.podium-place{display:flex;flex-direction:column;align-items:center;gap:.5rem;}
+.podium-avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:white;border:3px solid;}
+.podium-name{font-weight:700;font-size:.88rem;text-align:center;}
+.podium-score{font-size:.78rem;color:var(--text-muted);}
+.podium-bar{display:flex;align-items:center;justify-content:center;border-radius:8px 8px 0 0;width:80px;font-size:1.4rem;}
+.p1 .podium-avatar{width:72px;height:72px;border-color:#f59e0b;box-shadow:0 0 20px rgba(245,158,11,.4);font-size:1.6rem;}
+.p2 .podium-avatar,.p3 .podium-avatar{width:56px;height:56px;font-size:1.2rem;}
+.p1 .podium-bar{height:90px;background:linear-gradient(180deg,rgba(245,158,11,.3),rgba(245,158,11,.1));border:1px solid rgba(245,158,11,.3);}
+.p2 .podium-bar{height:65px;background:linear-gradient(180deg,rgba(148,163,184,.2),rgba(148,163,184,.05));border:1px solid rgba(148,163,184,.2);}
+.p3 .podium-bar{height:45px;background:linear-gradient(180deg,rgba(180,128,62,.2),rgba(180,128,62,.05));border:1px solid rgba(180,128,62,.2);}
+.lb-table{width:100%;border-collapse:collapse;}
+.lb-row{display:grid;grid-template-columns:50px 1fr 80px 90px 80px;align-items:center;padding:.85rem 1rem;border-bottom:1px solid var(--border);transition:all .2s;border-radius:10px;gap:.5rem;}
+.lb-row:hover{background:var(--bg-glass);}
+.lb-row.me{background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);border-radius:10px;}
+.lb-rank{font-size:1rem;font-weight:800;text-align:center;}
+.rank-gold{color:#f59e0b;}.rank-silver{color:#94a3b8;}.rank-bronze{color:#b4803e;}
+.lb-user{display:flex;align-items:center;gap:.75rem;}
+.lb-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;color:white;flex-shrink:0;}
+.lb-username{font-weight:600;font-size:.92rem;}
+.lb-location{font-size:.75rem;color:var(--text-muted);}
+.lb-badge-row{display:flex;gap:.2rem;flex-wrap:wrap;}
+.lb-stat{text-align:center;}
+.lb-stat-num{font-weight:700;font-size:.9rem;}
+.lb-stat-label{font-size:.7rem;color:var(--text-muted);}
+.lb-header{display:grid;grid-template-columns:50px 1fr 80px 90px 80px;padding:.5rem 1rem;gap:.5rem;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);font-weight:700;border-bottom:1px solid var(--border);margin-bottom:.25rem;}
+.side-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1.25rem;}
+.side-title{font-weight:700;margin-bottom:1rem;font-size:.95rem;}
+.my-rank-card{background:linear-gradient(135deg,rgba(99,102,241,.15),rgba(139,92,246,.08));border:1px solid rgba(99,102,241,.25);border-radius:16px;padding:1.5rem;margin-bottom:1.25rem;text-align:center;}
+.my-rank-num{font-size:3rem;font-weight:900;line-height:1;}
+.rising-item{display:flex;align-items:center;gap:.75rem;padding:.6rem 0;border-bottom:1px solid var(--border);}
+.rising-item:last-child{border-bottom:none;}
+.rising-change{font-size:.8rem;font-weight:700;color:var(--accent-green);}
+.tabs-wrap{background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:.75rem 2rem;position:sticky;top:64px;z-index:50;}
+@media(max-width:768px){.lb-layout{grid-template-columns:1fr;padding:1rem;}.lb-row,.lb-header{grid-template-columns:40px 1fr 70px;}.lb-row>:nth-child(4),.lb-header>:nth-child(4){display:none;}}
+</style>
+</head>
+<body class="noise">
+<nav class="navbar">
+  <a class="nav-logo" href="index.html"><div class="logo-icon">⚡</div><span>SQLCraft</span></a>
+  <div class="nav-links">
+    <a href="index.html">Home</a><a href="datasets.html">Datasets</a>
+    <a href="practice.html">Practice</a><a href="dashboard.html">Dashboard</a>
+    <a href="leaderboard.html" class="active">Leaderboard</a>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-toggle">☀️</button>
+    <a href="practice.html" class="btn btn-primary btn-sm">Practice →</a>
+    <button class="nav-menu-btn">☰</button>
+  </div>
+</nav>
+<nav class="mobile-nav">
+  <a href="index.html">🏠 Home</a><a href="datasets.html">📊 Datasets</a>
+  <a href="practice.html">💻 Practice</a><a href="dashboard.html">📈 Dashboard</a>
+  <a href="leaderboard.html">🏆 Leaderboard</a>
+</nav>
+
+<div style="padding-top:64px;">
+  <section style="background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:2.5rem 0 0;">
+    <div class="container" style="text-align:center;">
+      <div class="section-label" style="justify-content:center;">🏆 Global Rankings</div>
+      <h1 style="font-size:clamp(1.8rem,4vw,2.8rem);margin-bottom:.5rem;">Who's <span class="gradient-text">dominating</span> this week?</h1>
+      <p>Rankings reset every Monday. Earn XP by solving challenges, maintaining streaks &amp; more.</p>
+
+      <!-- Podium -->
+      <div class="podium">
+        <div class="podium-place p2">
+          <div class="podium-avatar" style="background:linear-gradient(135deg,#64748b,#94a3b8);">P</div>
+          <div class="podium-name">Priya S.</div>
+          <div class="podium-score">4,820 XP</div>
+          <div class="podium-bar">🥈</div>
+        </div>
+        <div class="podium-place p1">
+          <div style="font-size:1.2rem;">👑</div>
+          <div class="podium-avatar" style="background:linear-gradient(135deg,#f59e0b,#f97316);">A</div>
+          <div class="podium-name">Alex C.</div>
+          <div class="podium-score">6,240 XP</div>
+          <div class="podium-bar">🥇</div>
+        </div>
+        <div class="podium-place p3">
+          <div class="podium-avatar" style="background:linear-gradient(135deg,#b4803e,#d4a055);">M</div>
+          <div class="podium-name">Marcus W.</div>
+          <div class="podium-score">4,110 XP</div>
+          <div class="podium-bar">🥉</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tabs -->
+  <div class="tabs-wrap">
+    <div style="display:flex;gap:.5rem;max-width:360px;">
+      <button class="tab active" data-tab="global" onclick="switchTab('global',this)">🌍 Global</button>
+      <button class="tab" data-tab="weekly" onclick="switchTab('weekly',this)">📅 Weekly</button>
+      <button class="tab" data-tab="friends" onclick="switchTab('friends',this)">👥 Friends</button>
+    </div>
+  </div>
+
+  <div class="lb-layout">
+    <!-- Table -->
+    <div>
+      <div class="lb-header">
+        <div>Rank</div><div>User</div><div style="text-align:center;">XP</div>
+        <div style="text-align:center;">Solved</div><div style="text-align:center;">Streak</div>
+      </div>
+      <div id="lbBody"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <div>
+      <div class="my-rank-card">
+        <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:.25rem;">Your Rank</div>
+        <div class="my-rank-num gradient-text">#142</div>
+        <div style="font-size:.82rem;margin-top:.5rem;color:var(--text-secondary);">Top 3% globally · 🥈 Silver</div>
+        <div style="margin-top:1rem;">
+          <div style="font-size:.78rem;color:var(--text-muted);margin-bottom:.35rem;">XP to next rank (#141)</div>
+          <div class="progress-bar"><div class="progress-fill" data-percent="78" style="width:0%;"></div></div>
+          <div style="font-size:.75rem;color:var(--text-muted);margin-top:.25rem;">3,240 / 3,280 XP</div>
+        </div>
+        <a href="practice.html" class="btn btn-primary btn-sm" style="margin-top:1rem;width:100%;justify-content:center;">⚡ Earn More XP</a>
+      </div>
+
+      <div class="side-card">
+        <div class="side-title">🚀 Rising Stars</div>
+        <div class="rising-item">
+          <div class="lb-avatar" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);width:36px;height:36px;font-size:.85rem;">S</div>
+          <div style="flex:1;"><div style="font-weight:600;font-size:.88rem;">Sneha R.</div><div style="font-size:.75rem;color:var(--text-muted);">#89 · 3,980 XP</div></div>
+          <div class="rising-change">↑ 23</div>
+        </div>
+        <div class="rising-item">
+          <div class="lb-avatar" style="background:linear-gradient(135deg,#06b6d4,#6366f1);width:36px;height:36px;font-size:.85rem;">D</div>
+          <div style="flex:1;"><div style="font-weight:600;font-size:.88rem;">Daniel K.</div><div style="font-size:.75rem;color:var(--text-muted);">#112 · 3,700 XP</div></div>
+          <div class="rising-change">↑ 19</div>
+        </div>
+        <div class="rising-item">
+          <div class="lb-avatar" style="background:linear-gradient(135deg,#10b981,#06b6d4);width:36px;height:36px;font-size:.85rem;">Y</div>
+          <div style="flex:1;"><div style="font-weight:600;font-size:.88rem;">Yuki T.</div><div style="font-size:.75rem;color:var(--text-muted);">#134 · 3,450 XP</div></div>
+          <div class="rising-change">↑ 15</div>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-title">📅 Weekly Reset</div>
+        <div style="font-size:.88rem;color:var(--text-secondary);line-height:1.7;">Rankings reset every <strong>Monday at 00:00 UTC</strong>. Current week ends in:</div>
+        <div style="font-size:1.5rem;font-weight:800;margin:.75rem 0;font-family:'JetBrains Mono',monospace;" id="countdown">3d 14h 22m</div>
+        <div style="font-size:.78rem;color:var(--text-muted);">Top 3 earn exclusive weekly badges 🏅</div>
+      </div>
+
+      <div class="side-card">
+        <div class="side-title">🏅 Weekly Prizes</div>
+        <div style="display:flex;flex-direction:column;gap:.5rem;">
+          <div style="display:flex;align-items:center;gap:.75rem;padding:.5rem;background:rgba(245,158,11,.08);border-radius:10px;border:1px solid rgba(245,158,11,.15);">
+            <span style="font-size:1.2rem;">🥇</span>
+            <div><div style="font-weight:600;font-size:.85rem;">1st Place</div><div style="font-size:.75rem;color:var(--text-muted);">Gold Badge + 1000 XP Bonus</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:.75rem;padding:.5rem;background:rgba(148,163,184,.06);border-radius:10px;border:1px solid rgba(148,163,184,.12);">
+            <span style="font-size:1.2rem;">🥈</span>
+            <div><div style="font-weight:600;font-size:.85rem;">2nd Place</div><div style="font-size:.75rem;color:var(--text-muted);">Silver Badge + 500 XP Bonus</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:.75rem;padding:.5rem;background:rgba(180,128,62,.06);border-radius:10px;border:1px solid rgba(180,128,62,.12);">
+            <span style="font-size:1.2rem;">🥉</span>
+            <div><div style="font-weight:600;font-size:.85rem;">3rd Place</div><div style="font-size:.75rem;color:var(--text-muted);">Bronze Badge + 250 XP Bonus</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const USERS = [
+  {rank:1,name:'Alex Chen',loc:'🇺🇸 San Francisco',xp:6240,solved:412,streak:45,avatar:'A',color:'#f59e0b,#f97316',badges:['👑','🔥','💎']},
+  {rank:2,name:'Priya Sharma',loc:'🇮🇳 Bangalore',xp:4820,solved:318,streak:28,avatar:'P',color:'#6366f1,#8b5cf6',badges:['🥈','⚡']},
+  {rank:3,name:'Marcus Williams',loc:'🇬🇧 London',xp:4110,solved:276,streak:21,avatar:'M',color:'#10b981,#06b6d4',badges:['🥉','🎯']},
+  {rank:4,name:'Yuna Kim',loc:'🇰🇷 Seoul',xp:3980,solved:264,streak:17,avatar:'Y',color:'#ec4899,#f59e0b',badges:['⭐']},
+  {rank:5,name:'Carlos Mendez',loc:'🇧🇷 São Paulo',xp:3750,solved:248,streak:14,avatar:'C',color:'#06b6d4,#6366f1',badges:['🚀']},
+  {rank:6,name:'Fatima Al-Hassan',loc:'🇦🇪 Dubai',xp:3620,solved:234,streak:12,avatar:'F',color:'#8b5cf6,#ec4899',badges:['🎓']},
+  {rank:7,name:'Raj Patel',loc:'🇮🇳 Mumbai',xp:3490,solved:221,streak:9,avatar:'R',color:'#f59e0b,#10b981',badges:['📊']},
+  {rank:8,name:'Emma Thompson',loc:'🇦🇺 Sydney',xp:3350,solved:208,streak:11,avatar:'E',color:'#06b6d4,#10b981',badges:['💡']},
+  {rank:9,name:'Liang Wei',loc:'🇨🇳 Shanghai',xp:3200,solved:197,streak:8,avatar:'L',color:'#6366f1,#06b6d4',badges:['🔥']},
+  {rank:10,name:'Sofia Rossi',loc:'🇮🇹 Milan',xp:3080,solved:188,streak:6,avatar:'S',color:'#ec4899,#8b5cf6',badges:['⚡']},
+  {rank:142,name:'Arjun Mehta (You)',loc:'🇮🇳 Delhi',xp:3240,solved:247,streak:12,avatar:'A',color:'#6366f1,#8b5cf6',badges:['🔥','⭐'],isMe:true},
+];
+
+function renderLeaderboard(data) {
+  const body = document.getElementById('lbBody');
+  body.innerHTML = '';
+  if (data.length > 10 && !data.find(u=>u.isMe)) data = data.slice(0,10);
+  data.forEach((u, i) => {
+    const row = document.createElement('div');
+    row.className = 'lb-row' + (u.isMe ? ' me' : '');
+    const rankClass = u.rank === 1 ? 'rank-gold' : u.rank === 2 ? 'rank-silver' : u.rank === 3 ? 'rank-bronze' : '';
+    const rankEmoji = u.rank === 1 ? '🥇' : u.rank === 2 ? '🥈' : u.rank === 3 ? '🥉' : `#${u.rank}`;
+    row.innerHTML = `
+      <div class="lb-rank ${rankClass}">${rankEmoji}</div>
+      <div class="lb-user">
+        <div class="lb-avatar" style="background:linear-gradient(135deg,${u.color});">${u.avatar}</div>
+        <div>
+          <div class="lb-username">${u.name}${u.isMe ? ' <span style="font-size:.72rem;background:rgba(99,102,241,.15);color:var(--accent);padding:1px 6px;border-radius:4px;">YOU</span>':''}</div>
+          <div class="lb-location">${u.loc}</div>
+          <div class="lb-badge-row">${u.badges.map(b=>`<span style="font-size:.9rem;">${b}</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="lb-stat"><div class="lb-stat-num">${u.xp.toLocaleString()}</div><div class="lb-stat-label">XP</div></div>
+      <div class="lb-stat"><div class="lb-stat-num">${u.solved}</div><div class="lb-stat-label">Solved</div></div>
+      <div class="lb-stat"><div class="lb-stat-num">🔥 ${u.streak}</div><div class="lb-stat-label">Streak</div></div>`;
+    if (u.isMe && i > 0) {
+      const sep = document.createElement('div');
+      sep.style.cssText = 'text-align:center;padding:.5rem;font-size:.78rem;color:var(--text-muted);';
+      sep.textContent = '· · ·';
+      body.appendChild(sep);
+    }
+    body.appendChild(row);
+    setTimeout(() => { row.style.opacity='1'; }, i * 50);
+  });
+}
+renderLeaderboard(USERS);
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tabs-wrap .tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderLeaderboard(USERS);
+}
+
+// Countdown timer
+function updateCountdown() {
+  const now = new Date();
+  const monday = new Date();
+  monday.setDate(now.getDate() + (7 - now.getDay()) % 7 || 7);
+  monday.setHours(0,0,0,0);
+  const diff = monday - now;
+  const d = Math.floor(diff/86400000), h = Math.floor((diff%86400000)/3600000), m = Math.floor((diff%3600000)/60000);
+  document.getElementById('countdown').textContent = `${d}d ${h}h ${m}m`;
+}
+updateCountdown();
+setInterval(updateCountdown, 60000);
+</script>
+<script src="app.js"></script>
+</body>
+</html>

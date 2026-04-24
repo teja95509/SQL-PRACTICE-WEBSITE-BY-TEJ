@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Datasets – SQLCraft</title>
+<meta name="description" content="Browse 100+ real-world SQL datasets across Finance, E-commerce, Healthcare, Sports and more."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+<style>
+.page-hero{padding:6rem 0 3rem;background:var(--bg-secondary);border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.page-hero h1{font-size:clamp(1.8rem,4vw,2.8rem);}
+.filters-bar{background:var(--bg-secondary);border-bottom:1px solid var(--border);padding:1rem 0;position:sticky;top:64px;z-index:50;backdrop-filter:blur(16px);}
+.filters-inner{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;}
+.filter-sep{width:1px;height:24px;background:var(--border);margin:0 .25rem;}
+.dataset-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;transition:all .25s;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:.75rem;}
+.dataset-card:hover{border-color:var(--border-active);transform:translateY(-3px);box-shadow:var(--shadow-glow);}
+.dataset-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(99,102,241,.05),transparent);opacity:0;transition:.3s;}
+.dataset-card:hover::after{opacity:1;}
+.ds-header{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;}
+.ds-icon{font-size:1.8rem;line-height:1;}
+.ds-title{font-size:1rem;font-weight:700;margin:0;}
+.ds-desc{font-size:.84rem;color:var(--text-secondary);line-height:1.5;}
+.ds-tags{display:flex;flex-wrap:wrap;gap:.4rem;}
+.ds-footer{display:flex;align-items:center;justify-content:space-between;margin-top:auto;}
+.ds-meta{display:flex;align-items:center;gap:4px;font-size:.78rem;color:var(--text-muted);}
+.bookmark-btn{background:none;border:none;font-size:1.1rem;padding:4px;border-radius:6px;transition:.2s;cursor:pointer;}
+.bookmark-btn:hover{background:var(--bg-glass);}
+.datasets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem;}
+.results-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;}
+.results-count{font-size:.9rem;color:var(--text-muted);}
+.sort-select{background:var(--bg-glass);border:1px solid var(--border);border-radius:8px;padding:7px 12px;color:var(--text-primary);font-size:.85rem;outline:none;cursor:pointer;}
+.sort-select:focus{border-color:var(--accent);}
+.load-more{display:flex;justify-content:center;margin-top:2.5rem;}
+</style>
+</head>
+<body class="noise">
+<nav class="navbar">
+  <a class="nav-logo" href="index.html"><div class="logo-icon">⚡</div><span>SQLCraft</span></a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="datasets.html" class="active">Datasets</a>
+    <a href="practice.html">Practice</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="leaderboard.html">Leaderboard</a>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-toggle">☀️</button>
+    <a href="practice.html" class="btn btn-primary btn-sm">Start Free →</a>
+    <button class="nav-menu-btn">☰</button>
+  </div>
+</nav>
+<nav class="mobile-nav">
+  <a href="index.html">🏠 Home</a><a href="datasets.html">📊 Datasets</a>
+  <a href="practice.html">💻 Practice</a><a href="dashboard.html">📈 Dashboard</a>
+  <a href="leaderboard.html">🏆 Leaderboard</a>
+</nav>
+
+<section class="page-hero">
+  <div class="orb orb-purple" style="width:400px;height:400px;top:-150px;right:-100px;opacity:.2;"></div>
+  <div class="container">
+    <div class="section-label">📊 Dataset Library</div>
+    <h1 data-animate>Browse <span class="gradient-text">120+ Real-World</span> Datasets</h1>
+    <p style="margin:.75rem 0 1.5rem;max-width:520px;">Filter by domain, difficulty, or search for what excites you. Every dataset comes with guided challenges.</p>
+    <div class="search-wrap" style="max-width:480px;">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input dataset-search" placeholder="Search datasets, tags, domains…"/>
+    </div>
+  </div>
+</section>
+
+<div class="filters-bar">
+  <div class="container">
+    <div class="filters-inner">
+      <span style="font-size:.82rem;font-weight:600;color:var(--text-muted);">DOMAIN:</span>
+      <div class="filter-chips">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="ecommerce">🛒 E-Commerce</button>
+        <button class="chip" data-filter="finance">💰 Finance</button>
+        <button class="chip" data-filter="healthcare">🏥 Healthcare</button>
+        <button class="chip" data-filter="sports">⚽ Sports</button>
+        <button class="chip" data-filter="social">📱 Social Media</button>
+        <button class="chip" data-filter="education">🎓 Education</button>
+        <button class="chip" data-filter="gaming">🎮 Gaming</button>
+        <button class="chip" data-filter="travel">✈️ Travel</button>
+      </div>
+      <div class="filter-sep"></div>
+      <span style="font-size:.82rem;font-weight:600;color:var(--text-muted);">LEVEL:</span>
+      <div class="filter-chips">
+        <button class="chip" data-filter="beginner">🟢 Beginner</button>
+        <button class="chip" data-filter="intermediate">🟡 Intermediate</button>
+        <button class="chip" data-filter="advanced">🔴 Advanced</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section" style="padding-top:2rem;">
+  <div class="container">
+    <div class="results-bar">
+      <span class="results-count" id="resultsCount">Showing 24 of 120 datasets</span>
+      <select class="sort-select" id="sortSelect">
+        <option>Most Popular</option>
+        <option>Newest First</option>
+        <option>Easiest First</option>
+        <option>Most Questions</option>
+      </select>
+    </div>
+    <div class="datasets-grid" id="datasetsGrid">
+      <!-- Cards injected by JS -->
+    </div>
+    <div class="load-more">
+      <button class="btn btn-secondary" id="loadMoreBtn" onclick="loadMore()">Load More Datasets</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="nav-logo"><div class="logo-icon">⚡</div><span>SQLCraft</span></div><p>Master SQL with real-world datasets.</p></div>
+      <div class="footer-col"><h4>Product</h4><a href="datasets.html">Datasets</a><a href="practice.html">Practice</a><a href="dashboard.html">Dashboard</a></div>
+      <div class="footer-col"><h4>Learn</h4><a href="#">SQL Basics</a><a href="#">Advanced SQL</a><a href="#">Blog</a></div>
+      <div class="footer-col"><h4>Company</h4><a href="#">About</a><a href="#">Privacy</a><a href="#">Terms</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 SQLCraft</span><span>Made with ❤️ for data learners</span></div>
+  </div>
+</footer>
+
+<script>
+const DATASETS = [
+  {id:1,icon:'🛒',title:'Amazon Product Sales',domain:'ecommerce',difficulty:'beginner',tags:['SELECT','WHERE','ORDER BY'],questions:24,desc:'Analyze product sales, categories, reviews, and seller performance on a major e-commerce platform.'},
+  {id:2,icon:'💰',title:'Stock Market OHLC Data',domain:'finance',difficulty:'advanced',tags:['Window Functions','CTE','Aggregation'],questions:32,desc:'Work with real stock price data — calculate moving averages, volatility, and portfolio returns.'},
+  {id:3,icon:'🏥',title:'Hospital Patient Records',domain:'healthcare',difficulty:'intermediate',tags:['JOIN','GROUP BY','HAVING'],questions:28,desc:'Query patient admissions, diagnoses, treatment outcomes and hospital resource utilization.'},
+  {id:4,icon:'⚽',title:'FIFA Player Statistics',domain:'sports',difficulty:'beginner',tags:['SELECT','WHERE','LIKE'],questions:20,desc:'Explore player stats, team formations, ratings and tournament performance across seasons.'},
+  {id:5,icon:'📱',title:'Twitter Engagement Analytics',domain:'social',difficulty:'intermediate',tags:['Subquery','JOIN','COUNT'],questions:26,desc:'Analyze tweet engagement, follower growth, hashtag trends and influencer reach.'},
+  {id:6,icon:'🎓',title:'University Course Enrollments',domain:'education',difficulty:'beginner',tags:['JOIN','GROUP BY'],questions:18,desc:'Explore course enrollment trends, GPA distributions, department performance and dropout rates.'},
+  {id:7,icon:'🎮',title:'Steam Gaming Activity',domain:'gaming',difficulty:'intermediate',tags:['Aggregation','CTE','JOIN'],questions:30,desc:'Analyze player hours, game ratings, genre trends and achievement unlock patterns.'},
+  {id:8,icon:'✈️',title:'Flight Delay & Cancellation',domain:'travel',difficulty:'advanced',tags:['Window Functions','CASE','JOIN'],questions:35,desc:'Investigate airline delays, cancellations, route profitability and seasonal patterns.'},
+  {id:9,icon:'💳',title:'Credit Card Transactions',domain:'finance',difficulty:'advanced',tags:['Fraud Detection','CTE','Window'],questions:38,desc:'Detect anomalies, analyze spending patterns, merchant categories and fraud indicators.'},
+  {id:10,icon:'🏠',title:'Airbnb Listings & Reviews',domain:'ecommerce',difficulty:'intermediate',tags:['JOIN','Subquery','AVG'],questions:22,desc:'Explore listing prices, host performance, neighborhood trends and guest satisfaction scores.'},
+  {id:11,icon:'🚗',title:'Uber Ride Data',domain:'travel',difficulty:'beginner',tags:['GROUP BY','ORDER BY','COUNT'],questions:16,desc:'Analyze ride volumes, surge pricing patterns, driver ratings and city-level demand.'},
+  {id:12,icon:'🎬',title:'Netflix Content Library',domain:'social',difficulty:'beginner',tags:['SELECT','WHERE','GROUP BY'],questions:14,desc:'Query content genres, country production, ratings distribution and release trends.'},
+  {id:13,icon:'🏦',title:'Bank Loan Applications',domain:'finance',difficulty:'intermediate',tags:['CASE WHEN','JOIN','AVG'],questions:25,desc:'Evaluate loan approval rates, risk assessment, interest rates and borrower demographics.'},
+  {id:14,icon:'🧬',title:'Clinical Drug Trials',domain:'healthcare',difficulty:'advanced',tags:['Statistical SQL','CTE','Window'],questions:40,desc:'Analyze trial outcomes, patient cohorts, drug efficacy and adverse event reporting.'},
+  {id:15,icon:'📦',title:'Supply Chain Logistics',domain:'ecommerce',difficulty:'intermediate',tags:['JOIN','Date Functions','GROUP BY'],questions:27,desc:'Track shipments, warehouse inventory, supplier performance and delivery SLA metrics.'},
+  {id:16,icon:'🎵',title:'Spotify Listening Patterns',domain:'social',difficulty:'beginner',tags:['GROUP BY','JOIN','ORDER BY'],questions:19,desc:'Explore song popularity, artist streams, playlist trends and user listening habits.'},
+  {id:17,icon:'🏋️',title:'Gym Membership & Workouts',domain:'healthcare',difficulty:'beginner',tags:['SELECT','WHERE','COUNT'],questions:15,desc:'Analyze member retention, class attendance, equipment usage and revenue patterns.'},
+  {id:18,icon:'🍕',title:'Food Delivery Orders',domain:'ecommerce',difficulty:'intermediate',tags:['JOIN','AVG','GROUP BY'],questions:23,desc:'Query restaurant ratings, delivery times, order volumes and customer satisfaction.'},
+  {id:19,icon:'📰',title:'News Article Sentiment',domain:'social',difficulty:'advanced',tags:['Full-Text','Subquery','Window'],questions:33,desc:'Analyze article engagement, topic clustering, sentiment trends and media bias.'},
+  {id:20,icon:'🏗️',title:'Real Estate Transactions',domain:'ecommerce',difficulty:'intermediate',tags:['JOIN','CASE','AVG'],questions:29,desc:'Explore property prices, neighborhood analytics, market trends and investment returns.'},
+  {id:21,icon:'👥',title:'HR Employee Analytics',domain:'education',difficulty:'intermediate',tags:['GROUP BY','JOIN','HAVING'],questions:24,desc:'Analyze employee retention, salary bands, department performance and attrition factors.'},
+  {id:22,icon:'🔋',title:'Energy Consumption Data',domain:'travel',difficulty:'advanced',tags:['Window Functions','CTE','Date'],questions:36,desc:'Model energy usage patterns, peak demand, renewable integration and grid efficiency.'},
+  {id:23,icon:'🧑‍💻',title:'GitHub Repository Metrics',domain:'gaming',difficulty:'intermediate',tags:['JSON','Aggregation','JOIN'],questions:21,desc:'Explore commit frequency, contributor activity, star growth and language distributions.'},
+  {id:24,icon:'🌍',title:'World Population Census',domain:'education',difficulty:'beginner',tags:['SELECT','GROUP BY','ORDER BY'],questions:12,desc:'Practice fundamental SQL on demographic data — population, growth rates, density by region.'},
+];
+
+let displayed = 24;
+function renderCards(data) {
+  const grid = document.getElementById('datasetsGrid');
+  grid.innerHTML = '';
+  data.forEach((ds, i) => {
+    const diffClass = ds.difficulty === 'beginner' ? 'badge-beginner' : ds.difficulty === 'intermediate' ? 'badge-intermediate' : 'badge-advanced';
+    const card = document.createElement('div');
+    card.className = 'dataset-card';
+    card.dataset.domain = ds.domain;
+    card.dataset.difficulty = ds.difficulty;
+    card.style.animationDelay = `${i * 0.05}s`;
+    card.innerHTML = `
+      <div class="ds-header">
+        <div style="display:flex;align-items:center;gap:.75rem;">
+          <div class="ds-icon">${ds.icon}</div>
+          <div>
+            <div class="ds-title">${ds.title}</div>
+            <span class="badge ${diffClass}">${ds.difficulty.charAt(0).toUpperCase()+ds.difficulty.slice(1)}</span>
+          </div>
+        </div>
+        <button class="bookmark-btn" title="Bookmark">📌</button>
+      </div>
+      <p class="ds-desc">${ds.desc}</p>
+      <div class="ds-tags">${ds.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <div class="ds-footer">
+        <span class="ds-meta">📝 ${ds.questions} questions</span>
+        <a href="practice.html" class="btn btn-primary btn-sm">Start →</a>
+      </div>`;
+    card.querySelector('.btn').addEventListener('click', e => e.stopPropagation());
+    card.addEventListener('click', () => { window.location.href = 'practice.html'; });
+    grid.appendChild(card);
+  });
+  document.getElementById('resultsCount').textContent = `Showing ${data.length} of 120 datasets`;
+  initBookmarks();
+}
+
+function loadMore() {
+  showToast('Loading more datasets…', 'info', 2000);
+  setTimeout(() => { showToast('All datasets loaded!', 'success', 2000); document.getElementById('loadMoreBtn').textContent = '✓ All Datasets Loaded'; document.getElementById('loadMoreBtn').disabled = true; }, 1500);
+}
+
+window.applyFilter = function(filter) {
+  const filtered = filter === 'all' ? DATASETS : DATASETS.filter(d => d.domain === filter || d.difficulty === filter);
+  renderCards(filtered);
+};
+
+document.querySelector('.dataset-search').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  const filtered = DATASETS.filter(d => d.title.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q) || d.tags.some(t => t.toLowerCase().includes(q)));
+  renderCards(filtered);
+});
+
+renderCards(DATASETS);
+
+function showToast(msg, type, dur) {
+  if (window.showToast) return;
+  console.log(msg);
+}
+</script>
+<script src="app.js"></script>
+</body>
+</html>

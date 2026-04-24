@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Practice – SQLCraft</title>
+<meta name="description" content="Interactive SQL editor. Write queries, get hints, and see instant results."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+<style>
+body{padding-top:64px;}
+.practice-layout{display:grid;grid-template-columns:420px 1fr;height:calc(100vh - 64px);overflow:hidden;}
+.problem-pane{overflow-y:auto;border-right:1px solid var(--border);background:var(--bg-secondary);}
+.editor-pane{display:flex;flex-direction:column;overflow:hidden;}
+.pane-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.pane-title{font-weight:700;font-size:.95rem;}
+.problem-body{padding:1.5rem;}
+.problem-title{font-size:1.15rem;font-weight:700;margin-bottom:.75rem;}
+.problem-desc{font-size:.9rem;color:var(--text-secondary);line-height:1.7;margin-bottom:1.5rem;}
+.schema-section{margin-bottom:1.5rem;}
+.schema-label{font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:.75rem;}
+.schema-table{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:.75rem;}
+.schema-table-header{padding:.6rem 1rem;background:rgba(99,102,241,.08);border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:700;color:var(--accent);}
+.schema-table table{width:100%;border-collapse:collapse;}
+.schema-table td{padding:.45rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;border-bottom:1px solid var(--border);}
+.schema-table tr:last-child td{border-bottom:none;}
+.schema-table td:first-child{color:#a5b4fc;}
+.schema-table td:last-child{color:var(--text-muted);}
+.sample-data{overflow-x:auto;}
+.sample-data table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.77rem;}
+.sample-data th{padding:.5rem .75rem;background:rgba(99,102,241,.08);text-align:left;color:var(--accent);border-bottom:1px solid var(--border);white-space:nowrap;}
+.sample-data td{padding:.45rem .75rem;border-bottom:1px solid var(--border);color:var(--text-secondary);white-space:nowrap;}
+.sample-data tr:last-child td{border-bottom:none;}
+.hint-box{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:12px;padding:1rem 1.25rem;margin:1rem 0;display:none;}
+.hint-box .hint-label{color:#f59e0b;font-weight:600;font-size:.82rem;margin-bottom:.4rem;}
+.hint-box p{font-size:.88rem;color:var(--text-secondary);}
+.solution-box{background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:12px;padding:1.25rem;margin:1rem 0;display:none;}
+.solution-box .sol-label{color:#10b981;font-weight:600;font-size:.82rem;margin-bottom:.75rem;}
+.solution-box pre{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:#a5b4fc;white-space:pre-wrap;}
+.editor-area{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.editor-wrap{flex:1;display:flex;overflow:hidden;position:relative;}
+.line-nums{padding:1rem .75rem;font-family:'JetBrains Mono',monospace;font-size:.84rem;line-height:1.8;color:var(--text-muted);user-select:none;background:var(--bg-secondary);border-right:1px solid var(--border);min-width:40px;text-align:right;overflow:hidden;flex-shrink:0;}
+.sql-editor-area{flex:1;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.84rem;line-height:1.8;background:var(--bg-primary);color:#e2e8f0;border:none;resize:none;outline:none;overflow-y:auto;}
+.editor-toolbar{padding:.6rem 1rem;border-top:1px solid var(--border);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.6rem;background:var(--bg-secondary);flex-shrink:0;flex-wrap:wrap;}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;}
+.result-pane{flex-shrink:0;height:240px;overflow:auto;border-top:1px solid var(--border);display:flex;flex-direction:column;}
+.result-header{padding:.6rem 1rem;background:var(--bg-secondary);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.result-status{display:flex;align-items:center;gap:.5rem;font-size:.82rem;}
+.result-table-wrap{overflow:auto;flex:1;display:none;}
+.result-table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.8rem;}
+.result-table th{padding:.5rem .75rem;background:rgba(99,102,241,.1);text-align:left;color:var(--accent);border-bottom:1px solid var(--border);position:sticky;top:0;white-space:nowrap;}
+.result-table td{padding:.45rem .75rem;border-bottom:1px solid var(--border);color:var(--text-secondary);white-space:nowrap;}
+.result-placeholder{flex:1;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:.9rem;gap:.5rem;}
+.difficulty-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:100px;font-size:.75rem;font-weight:600;}
+.xp-badge{background:rgba(245,158,11,.15);color:#f59e0b;padding:3px 10px;border-radius:100px;font-size:.75rem;font-weight:700;}
+.problem-nav{display:flex;gap:.5rem;}
+.keyword-tooltip{position:relative;cursor:help;border-bottom:1px dotted var(--accent);color:var(--accent);}
+.keyword-tooltip .tooltip{bottom:calc(100%+6px);}
+/* Responsive */
+@media(max-width:900px){
+  .practice-layout{grid-template-columns:1fr;grid-template-rows:auto 1fr;}
+  .problem-pane{height:auto;max-height:50vh;border-right:none;border-bottom:1px solid var(--border);}
+  .editor-pane{height:50vh;}
+}
+</style>
+</head>
+<body class="noise">
+<nav class="navbar">
+  <a class="nav-logo" href="index.html"><div class="logo-icon">⚡</div><span>SQLCraft</span></a>
+  <div class="nav-links">
+    <a href="index.html">Home</a><a href="datasets.html">Datasets</a>
+    <a href="practice.html" class="active">Practice</a>
+    <a href="dashboard.html">Dashboard</a><a href="leaderboard.html">Leaderboard</a>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-toggle">☀️</button>
+    <a href="practice.html" class="btn btn-primary btn-sm">Start Free →</a>
+    <button class="nav-menu-btn">☰</button>
+  </div>
+</nav>
+<nav class="mobile-nav">
+  <a href="index.html">🏠 Home</a><a href="datasets.html">📊 Datasets</a>
+  <a href="practice.html">💻 Practice</a><a href="dashboard.html">📈 Dashboard</a>
+  <a href="leaderboard.html">🏆 Leaderboard</a>
+</nav>
+
+<div class="practice-layout">
+  <!-- LEFT: Problem Pane -->
+  <div class="problem-pane">
+    <div class="pane-header">
+      <div>
+        <div class="pane-title">Amazon Product Sales</div>
+        <div style="display:flex;gap:.5rem;margin-top:.3rem;flex-wrap:wrap;">
+          <span class="badge badge-intermediate">Intermediate</span>
+          <span class="xp-badge">+50 XP</span>
+          <span class="tag">E-Commerce</span>
+        </div>
+      </div>
+      <div class="problem-nav">
+        <button class="btn btn-ghost btn-sm" onclick="prevProblem()">‹</button>
+        <span style="font-size:.82rem;color:var(--text-muted);align-self:center;">3/24</span>
+        <button class="btn btn-ghost btn-sm" onclick="nextProblem()">›</button>
+      </div>
+    </div>
+    <div class="problem-body">
+      <div class="problem-title">Top 10 Revenue-Generating Products</div>
+      <p class="problem-desc">Write a SQL query to find the top 10 products by total revenue generated. Revenue is calculated as <code style="background:var(--bg-glass);padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.85em;">quantity × unit_price</code>. Include the product name and total revenue, ordered from highest to lowest.</p>
+
+      <div class="schema-section">
+        <div class="schema-label">📐 Schema</div>
+        <div class="schema-table">
+          <div class="schema-table-header">📋 products</div>
+          <table><tr><td>id</td><td>INT (PK)</td></tr><tr><td>product_name</td><td>VARCHAR(200)</td></tr><tr><td>category</td><td>VARCHAR(100)</td></tr><tr><td>unit_price</td><td>DECIMAL(10,2)</td></tr></table>
+        </div>
+        <div class="schema-table">
+          <div class="schema-table-header">📋 order_items</div>
+          <table><tr><td>id</td><td>INT (PK)</td></tr><tr><td>product_id</td><td>INT (FK → products.id)</td></tr><tr><td>order_date</td><td>DATE</td></tr><tr><td>quantity</td><td>INT</td></tr><tr><td>unit_price</td><td>DECIMAL(10,2)</td></tr></table>
+        </div>
+      </div>
+
+      <div class="schema-section">
+        <div class="schema-label">👀 Sample Data — order_items</div>
+        <div class="schema-table sample-data">
+          <table><thead><tr><th>id</th><th>product_id</th><th>order_date</th><th>quantity</th><th>unit_price</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>42</td><td>2024-01-03</td><td>3</td><td>299.99</td></tr>
+            <tr><td>2</td><td>7</td><td>2024-01-04</td><td>1</td><td>1299.00</td></tr>
+            <tr><td>3</td><td>42</td><td>2024-01-05</td><td>5</td><td>299.99</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- Hint Box -->
+      <div class="hint-box" id="hintBox">
+        <div class="hint-label">💡 Hint</div>
+        <p>Use <span class="keyword-tooltip"><span class="tooltip">Combines rows from two tables based on related columns</span>JOIN</span> to connect <code style="font-family:monospace;">order_items</code> with <code style="font-family:monospace;">products</code>. Then use <code style="font-family:monospace;">SUM(quantity * unit_price)</code> with <code style="font-family:monospace;">GROUP BY</code> and <code style="font-family:monospace;">LIMIT 10</code>.</p>
+      </div>
+
+      <!-- Solution Box -->
+      <div class="solution-box" id="solutionBox">
+        <div class="sol-label">✅ Solution</div>
+        <pre>SELECT p.product_name,
+       SUM(oi.quantity * oi.unit_price) AS revenue
+FROM order_items oi
+JOIN products p ON oi.product_id = p.id
+GROUP BY p.product_name
+ORDER BY revenue DESC
+LIMIT 10;</pre>
+      </div>
+
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem;">
+        <button class="btn btn-secondary btn-sm" onclick="showHint()">💡 Show Hint</button>
+        <button class="btn btn-secondary btn-sm" onclick="showSolution()">👁 Show Solution</button>
+        <button class="btn btn-ghost btn-sm">🔖 Bookmark</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Editor Pane -->
+  <div class="editor-pane">
+    <div class="pane-header">
+      <div style="display:flex;align-items:center;gap:.75rem;">
+        <div class="pane-title">SQL Editor</div>
+        <span style="font-size:.78rem;color:var(--text-muted);">Ctrl+Enter to run</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:.5rem;">
+        <span style="font-size:.78rem;color:var(--accent-green);">● Connected</span>
+        <button class="btn btn-ghost btn-sm" onclick="clearEditor()">🗑 Clear</button>
+      </div>
+    </div>
+
+    <div class="editor-area">
+      <div class="editor-wrap">
+        <div class="line-nums" id="lineNums">1</div>
+        <textarea class="sql-editor-area" id="sqlEditor" spellcheck="false" placeholder="-- Write your SQL query here...
+-- Press Ctrl+Enter or click Run Query
+
+SELECT ">-- Write your SQL query here
+SELECT p.product_name,
+       SUM(oi.quantity * oi.unit_price) AS revenue
+FROM order_items oi
+JOIN products p ON oi.product_id = p.id
+GROUP BY p.product_name
+ORDER BY revenue DESC
+LIMIT 10;</textarea>
+      </div>
+      <div class="editor-toolbar">
+        <button class="btn btn-primary btn-sm" id="runQueryBtn" onclick="runQuery()">▶ Run Query</button>
+        <button class="btn btn-secondary btn-sm" onclick="formatQuery()">✨ Format</button>
+        <button class="btn btn-secondary btn-sm" onclick="copyQuery()">📋 Copy</button>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:.5rem;">
+          <span style="font-size:.78rem;color:var(--text-muted);" id="charCount">Lines: 7</span>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="result-pane">
+        <div class="result-header">
+          <div class="result-status">
+            <span id="resultStatusIcon">📋</span>
+            <span id="resultStatusText" style="color:var(--text-muted);">Run a query to see results</span>
+          </div>
+          <div style="display:flex;gap:.5rem;" id="resultActions" style="display:none;">
+            <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+          </div>
+        </div>
+        <div class="result-placeholder" id="resultPlaceholder">
+          <span>💤</span> <span>Execute your query to view output</span>
+        </div>
+        <div class="result-table-wrap" id="resultTableWrap">
+          <table class="result-table">
+            <thead><tr><th>product_name</th><th>revenue</th></tr></thead>
+            <tbody>
+              <tr><td>Laptop Pro 16"</td><td>$284,500.00</td></tr>
+              <tr><td>Wireless Headphones X</td><td>$142,800.00</td></tr>
+              <tr><td>Smart Watch Series 5</td><td>$98,200.00</td></tr>
+              <tr><td>4K Gaming Monitor</td><td>$87,300.00</td></tr>
+              <tr><td>Mechanical Keyboard RGB</td><td>$74,100.00</td></tr>
+              <tr><td>USB-C Hub Pro</td><td>$65,400.00</td></tr>
+              <tr><td>Ergonomic Mouse</td><td>$58,900.00</td></tr>
+              <tr><td>Noise Cancelling Buds</td><td>$54,200.00</td></tr>
+              <tr><td>Portable SSD 1TB</td><td>$49,800.00</td></tr>
+              <tr><td>Webcam HD Pro</td><td>$43,600.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- XP Toast on load -->
+<div class="toast-container"></div>
+
+<script>
+// Line numbers
+const editor = document.getElementById('sqlEditor');
+const lineNums = document.getElementById('lineNums');
+const charCount = document.getElementById('charCount');
+
+function updateLineNums() {
+  const lines = editor.value.split('\n').length;
+  lineNums.textContent = Array.from({length: lines}, (_, i) => i + 1).join('\n');
+  charCount.textContent = `Lines: ${lines}`;
+}
+editor.addEventListener('input', updateLineNums);
+editor.addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); const s = editor.selectionStart; editor.value = editor.value.substring(0,s) + '  ' + editor.value.substring(editor.selectionEnd); editor.selectionStart = editor.selectionEnd = s + 2; updateLineNums(); }
+  if (e.ctrlKey && e.key === 'Enter') runQuery();
+});
+updateLineNums();
+
+function runQuery() {
+  const btn = document.getElementById('runQueryBtn');
+  btn.innerHTML = '<span class="spinner"></span> Running…';
+  btn.disabled = true;
+  document.getElementById('resultPlaceholder').style.display = 'none';
+  setTimeout(() => {
+    btn.innerHTML = '▶ Run Query';
+    btn.disabled = false;
+    document.getElementById('resultTableWrap').style.display = '';
+    document.getElementById('resultStatusIcon').textContent = '✅';
+    document.getElementById('resultStatusText').textContent = 'Query returned 10 rows · 23ms';
+    document.getElementById('resultStatusText').style.color = 'var(--accent-green)';
+    showToast('Query executed successfully! +50 XP 🎉', 'success');
+  }, 1200);
+}
+
+function showHint() {
+  const h = document.getElementById('hintBox');
+  h.style.display = h.style.display === 'none' || !h.style.display ? '' : 'none';
+}
+function showSolution() { document.getElementById('solutionBox').style.display = ''; }
+function clearEditor() { editor.value = ''; updateLineNums(); }
+function copyQuery() { navigator.clipboard.writeText(editor.value).then(() => showToast('Query copied!', 'success', 1500)); }
+function formatQuery() {
+  let v = editor.value;
+  const kws = ['SELECT','FROM','WHERE','JOIN','LEFT JOIN','RIGHT JOIN','INNER JOIN','GROUP BY','ORDER BY','HAVING','LIMIT','ON','AND','OR','AS'];
+  kws.forEach(k => { v = v.replace(new RegExp('\\b' + k + '\\b','gi'), '\n' + k); });
+  editor.value = v.trim();
+  updateLineNums();
+  showToast('Query formatted!', 'info', 1500);
+}
+function exportCSV() { showToast('CSV exported!', 'success', 2000); }
+function prevProblem() { showToast('Previous problem loaded', 'info', 1500); }
+function nextProblem() { showToast('Next problem loaded', 'info', 1500); }
+window.runQuery = runQuery;
+window.showHint = showHint;
+window.showSolution = showSolution;
+
+function showToast(msg, type, dur = 3000) {
+  const c = document.querySelector('.toast-container');
+  const icons = {success:'✅',error:'❌',info:'ℹ️',warning:'⚠️'};
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),300); }, dur);
+}
+setTimeout(() => showToast('Challenge loaded! Write your query and press Run. Good luck! 🚀', 'info', 4000), 800);
+</script>
+<script src="app.js"></script>
+</body>
+</html>
